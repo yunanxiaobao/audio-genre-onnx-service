@@ -1,0 +1,25 @@
+{
+  "model_architecture": "HubertForSequenceClassification (DistilHuBERT)",
+  "num_labels": 29,
+  "sample_rate": 16000,
+  "window_seconds": 8,
+  "opset_version": 17,
+  "quantize_op_types": [
+    "MatMul",
+    "Gemm"
+  ],
+  "files": {
+    "model_fp32.onnx": {
+      "size_bytes": 94850114,
+      "sha256": "d051723bcb855b79579facbb43889ed98f9687c70cfaf6baad6a6d2ba6bf80e3"
+    },
+    "model_int8.onnx": {
+      "size_bytes": 50625712,
+      "sha256": "cd740f593f14d7c81beee24436b066050264501df46df03d3b085a3c0bf9ea08"
+    },
+    "labels.json": {
+      "size_bytes": 538,
+      "sha256": "6766f62133870d8b0a6b30f098997b12a852e0069a20f41cdbf61f985f81eff8"
+    }
+  }
+}
