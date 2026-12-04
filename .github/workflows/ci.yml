@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  quality-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install system audio library
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libsndfile1
+
+      - name: Sync runtime and dev dependencies
+        run: uv sync --frozen
+
+      - name: Verify runtime environment has no PyTorch
+        run: |
+          uv run python -c "import importlib.util; assert importlib.util.find_spec('torch') is None"
+
+      - name: Lint and format check
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Static type check
+        run: uv run mypy src tests
+
+      - name: Run unit and integration tests
+        run: uv run pytest --cov=audio_clf --cov-report=term-missing --cov-fail-under=80
+
+  docker-build:
+    runs-on: ubuntu-latest
+    needs: quality-and-test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build production Docker image
+        run: docker build -t audio-clf:ci .
+
+      - name: Verify non-root user and zero PyTorch inside image
+        run: |
+          test "$(docker run --rm --entrypoint whoami audio-clf:ci)" = "appuser"
+          docker run --rm --entrypoint python audio-clf:ci -c "import importlib.util; assert importlib.util.find_spec('torch') is None"
